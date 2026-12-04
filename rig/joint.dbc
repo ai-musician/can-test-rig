@@ -1,0 +1,39 @@
+VERSION ""
+
+NS_ :
+
+BS_:
+
+BU_: HOST JOINT
+
+BO_ 513 JOINT_CMD: 8 HOST
+ SG_ mode : 0|4@1+ (1,0) [0|2] "" JOINT
+ SG_ counter : 4|4@1+ (1,0) [0|15] "" JOINT
+ SG_ target_position : 8|16@1- (0.001,0) [-32.768|32.767] "rad" JOINT
+ SG_ max_velocity : 24|16@1+ (0.01,0) [0|655.35] "rad/s" JOINT
+ SG_ checksum : 56|8@1+ (1,0) [0|255] "" JOINT
+
+BO_ 641 JOINT_STATUS: 8 JOINT
+ SG_ state : 0|4@1+ (1,0) [0|2] "" HOST
+ SG_ counter : 4|4@1+ (1,0) [0|15] "" HOST
+ SG_ position : 8|16@1- (0.001,0) [-32.768|32.767] "rad" HOST
+ SG_ velocity : 24|16@1- (0.01,0) [-327.68|327.67] "rad/s" HOST
+ SG_ temperature : 40|8@1+ (1,-40) [-40|215] "degC" HOST
+ SG_ fault : 48|8@1+ (1,0) [0|2] "" HOST
+ SG_ checksum : 56|8@1+ (1,0) [0|255] "" HOST
+
+BO_ 2017 JOINT_DEBUG: 8 HOST
+ SG_ override_temperature : 0|1@1+ (1,0) [0|1] "" JOINT
+ SG_ temperature : 8|8@1+ (1,-40) [-40|215] "degC" JOINT
+ SG_ checksum : 56|8@1+ (1,0) [0|255] "" JOINT
+
+CM_ "One joint motor controller of a robot. Frame ids are for node 1: each node adds its node id to a base (0x200, 0x280, 0x7E0).";
+CM_ BO_ 513 "Host to joint, every 20 ms. counter must change on every frame; checksum covers the frame id and bytes 0-6.";
+CM_ BO_ 641 "Joint to host, every 10 ms.";
+CM_ BO_ 2017 "Test only: overrides the temperature sensor, to test the over-temperature fault without heating a motor.";
+CM_ SG_ 513 mode "POSITION enables the joint only right after a DISABLE or CLEAR_FAULT: a joint that rebooted does not start moving on its own.";
+CM_ SG_ 641 fault "Why the joint is in FAULT. A fault stops motion and stays until CLEAR_FAULT.";
+
+VAL_ 513 mode 0 "DISABLE" 1 "POSITION" 2 "CLEAR_FAULT" ;
+VAL_ 641 state 0 "DISABLED" 1 "ENABLED" 2 "FAULT" ;
+VAL_ 641 fault 0 "NONE" 1 "COMMAND_TIMEOUT" 2 "OVER_TEMPERATURE" ;

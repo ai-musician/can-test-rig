@@ -1,0 +1,71 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:            # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  vcan:
+    name: Linux, SocketCAN on vcan0
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CAN_INTERFACE: socketcan
+      CAN_CHANNEL: vcan0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Create the virtual CAN bus
+        run: |
+          scripts/setup_vcan.sh
+          sudo apt-get install -y -qq can-utils
+
+      - name: Run the tests
+        run: python -m pytest
+
+      # What the bus looks like, as an engineer at a test bench would see it: candump, decoded with the DBC
+      - name: Show a few frames on vcan0
+        run: |
+          python -m rig.joint --node 1 &
+          sleep 1
+          candump -n 6 vcan0 | python -m cantools decode --single-line rig/joint.dbc
+          kill %1
+
+      - name: Upload reports (JUnit, bus recordings of failed tests)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-vcan
+          path: reports/
+          retention-days: 14
+
+  virtual:
+    name: macOS, python-can virtual bus
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run the tests
+        run: python -m pytest
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-virtual
+          path: reports/
+          retention-days: 14
