@@ -75,7 +75,7 @@ def test_bad_frames_are_dropped(host, joint, bad_frame):
         time.sleep(0.005)
     statuses = host.collect(0.05)
     assert all(s.state is State.ENABLED and abs(s.position) < 0.002 for s in statuses), \
-        f"the joint moved: positions {sorted({s.position for s in statuses})}"
+        f"the joint moved or faulted: {sorted({(s.state.name, s.fault.name, s.position) for s in statuses})}"
     # the simulator also counts what it dropped (a real controller would report this as a diagnostic counter)
     if bad_frame not in (extended_id, remote_frame):     # those aren't the joint's frames at all: ignored, not counted
         assert joint.rejected - rejected_before == sent

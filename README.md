@@ -55,9 +55,10 @@ CAN_INTERFACE=socketcan python -m rig.joint --node 1 &
 candump vcan0 | python -m cantools decode --single-line rig/joint.dbc
 ```
 
-CI ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) runs the tests on `vcan0` on Ubuntu and on the
-virtual bus on macOS, shows a few decoded frames from `candump` in the log, and uploads the bus recordings of failed
-tests.
+CI ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) runs the tests on Ubuntu twice, on `vcan0` and on
+the virtual bus, shows a few decoded frames from `candump` in the log, and uploads the bus recordings of failed tests.
+The timing tests need a machine that keeps a 10 ms loop: GitHub's macOS VMs don't (42 of 100 status frames a second),
+so they aren't used; a real Mac is fine.
 
 ## The joint's rules (the spec the tests check)
 

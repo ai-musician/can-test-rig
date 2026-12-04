@@ -49,9 +49,12 @@ jobs:
           path: reports/
           retention-days: 14
 
+  # The same tests on python-can's in-process bus: the mode that needs no vcan, e.g. on macOS. Not on a GitHub macOS
+  # runner: those VMs can't keep a 10 ms loop (42 of 100 status frames a second in a trial run), so the timing tests
+  # would test the VM. On a real Mac they pass.
   virtual:
-    name: macOS, python-can virtual bus
-    runs-on: macos-15
+    name: Linux, python-can virtual bus
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
